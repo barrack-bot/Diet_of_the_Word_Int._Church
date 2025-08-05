@@ -6,10 +6,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
 
-    // Check if email exists
-    $stmt = $conn->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    // Check if email exists - Using MySQLi syntax
+    $stmt = $conn->prepare("SELECT id, email, password, role, full_name FROM users WHERE email = ?");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+    
+    // Get the result
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
 
     if ($user && password_verify($password, $user['password'])) {
         // Set session
@@ -25,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Redirect based on role
         switch ($role) {
             case 'admin':
-                header('Location: ../dashboard/dashboard.php');
+                header('Location: ../dashboard/super_admin.php');
                 break;
             case 'bishop':
                 header('Location: ../dashboard/bishop.php');
@@ -46,7 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header("Location: login.php?error=Invalid email or password");
         exit;
     }
+    
+    // Close the statement
+    $stmt->close();
 } else {
     header("Location: login.php");
     exit;
 }
+?>

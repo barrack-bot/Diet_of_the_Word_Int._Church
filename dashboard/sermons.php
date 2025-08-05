@@ -6,7 +6,7 @@ session_start();
 $page_title = 'Sermons Management';
 
 // Auth check - only super_admin can access
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'super_admin') {
+if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
     header('Location: ../pages/login.php');
     exit();
 }

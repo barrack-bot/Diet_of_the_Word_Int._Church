@@ -97,11 +97,11 @@ $live = $live ?? ''; // If $live is not set, default to empty string
       </div>
       <!-- Desktop Nav -->
       <nav class="hidden md:flex flex-1 justify-center gap-1 items-center text-base font-medium text-white" aria-label="Main navigation">
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/' ? '#' : '/' ?>" class="px-4 py-2 rounded-lg hover:text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'index.php' ? '#' : 'index.php' ?>" class="px-4 py-2 rounded-lg hover:text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white relative group" tabindex="0">
           Home
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-white transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/about' ? '#' : '/about' ?>" class="px-4 py-2 rounded-lg hover:text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'about.php' ? '#' : 'about.php' ?>" class="px-4 py-2 rounded-lg hover:text-white hover:bg-white/10 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-white relative group" tabindex="0">
           About
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-white transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
@@ -112,29 +112,29 @@ $live = $live ?? ''; // If $live is not set, default to empty string
             <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-white transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
           </button>
           <ul id="ministries-menu" role="menu" aria-labelledby="ministries-dropdown-btn" class="absolute left-0 mt-2 w-56 bg-brandPurple/95 backdrop-blur-md rounded-xl shadow-xl border border-white/20 opacity-0 scale-95 pointer-events-none transition-all duration-300 transform z-20 text-white">
-            <li><a href="<?= $_SERVER['REQUEST_URI'] == '/pages/ministries/toddlers.php' ? '#' : '/pages/ministries/toddlers.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 first:rounded-t-xl text-white" role="menuitem" tabindex="-1"><span class="text-white">👶</span> Toddlers</a></li>
-            <li><a href="<?= $_SERVER['REQUEST_URI'] == '/pages/ministries/sunday-school.php' ? '#' : '/pages/ministries/sunday-school.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 text-white" role="menuitem" tabindex="-1"><span class="text-white">📚</span> Sunday School</a></li>
-            <li><a href="<?= $_SERVER['REQUEST_URI'] == '/pages/ministries/teenagers.php' ? '#' : '/pages/ministries/teenagers.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 text-white" role="menuitem" tabindex="-1"><span class="text-white">🧑‍🎓</span> Teenagers</a></li>
-            <li><a href="<?= $_SERVER['REQUEST_URI'] == '/pages/ministries/youth.php' ? '#' : '/pages/ministries/youth.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 last:rounded-b-xl text-white" role="menuitem" tabindex="-1"><span class="text-white">👥</span> Youth</a></li>
+            <li><a href="<?= $_SERVER['REQUEST_URI'] == '../pages/ministries/toddlers.php' ? '#' : '../pages/ministries/toddlers.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 first:rounded-t-xl text-white" role="menuitem" tabindex="-1"><span class="text-white">👶</span> Toddlers</a></li>
+            <li><a href="<?= $_SERVER['REQUEST_URI'] == '../ministries/sunday-school.php' ? '#' : '../pages/ministries/sunday-school.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 text-white" role="menuitem" tabindex="-1"><span class="text-white">📚</span> Sunday School</a></li>
+            <li><a href="<?= $_SERVER['REQUEST_URI'] == '../ministries/teenagers.php' ? '#' : '../pages/ministries/teenagers.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 text-white" role="menuitem" tabindex="-1"><span class="text-white">🧑‍🎓</span> Teenagers</a></li>
+            <li><a href="<?= $_SERVER['REQUEST_URI'] == '../ministries/youth.php' ? '#' : '../pages/ministries/youth.php' ?>" class="flex items-center gap-3 px-4 py-3 hover:bg-white/10 focus:outline-none focus:bg-white/10 transition-colors duration-200 last:rounded-b-xl text-white" role="menuitem" tabindex="-1"><span class="text-white">👥</span> Youth</a></li>
           </ul>
         </div>
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/events' ? '#' : '/events' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'events.php' ? '#' : 'events.php' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
           Events
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-brandBlue transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/sermons' ? '#' : '/sermons' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'sermons.php' ? '#' : 'sermons.php' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
           Sermons
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-brandBlue transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/devotions' ? '#' : '/devotions' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'devotions.php' ? '#' : 'devotions.php' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
           Devotions
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-brandBlue transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/prayer-request' ? '#' : '/prayer-request' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'prayer-request.php' ? '#' : 'prayer-request.php' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
           Prayer Request
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-brandBlue transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
-        <a href="<?= $_SERVER['REQUEST_URI'] == '/contact' ? '#' : '/contact' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
+        <a href="<?= $_SERVER['REQUEST_URI'] == 'contact.php' ? '#' : 'contact.php' ?>" class="px-4 py-2 rounded-lg hover:text-brandBlue hover:bg-brandBlue/5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-brandBlue relative group" tabindex="0">
           Contact
           <span class="absolute bottom-0 left-1/2 w-0 h-0.5 bg-brandBlue transition-all duration-200 group-hover:w-8 transform -translate-x-1/2"></span>
         </a>
@@ -178,7 +178,7 @@ $live = $live ?? ''; // If $live is not set, default to empty string
         <?php else: ?>
                       
             <!-- Login Button -->
-            <a href="/pages/login.php" class="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/95 backdrop-blur-sm text-brandPurple font-semibold shadow-lg hover:shadow-xl hover:bg-white transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent border border-white/50" role="button">
+            <a href="../login.php" class="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/95 backdrop-blur-sm text-brandPurple font-semibold shadow-lg hover:shadow-xl hover:bg-white transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-transparent border border-white/50" role="button">
               <svg class="w-4 h-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
               </svg>

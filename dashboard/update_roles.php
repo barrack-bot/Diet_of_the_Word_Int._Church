@@ -9,7 +9,7 @@ try {
     $db = $database->getConnection();
     
     // 1. First, update all super_admin users to admin
-    $stmt = $db->prepare("UPDATE users SET role = 'admin' WHERE role = 'super_admin'");
+    $stmt = $db->prepare("UPDATE users SET role = 'admin' WHERE role = 'admin'");
     $stmt->execute();
     $updated = $stmt->rowCount();
     

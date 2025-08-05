@@ -8,8 +8,8 @@ ini_set('display_errors', 1);
 $page_title = 'Super Admin Dashboard';
 
 // Auth check
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'super_admin') {
-    header('Location: ../pages/login.php');
+if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
+    header('Location: ../pages/login_process.php');
     exit();
 }
 
