@@ -1,0 +1,51 @@
+RewriteEngine On
+RewriteBase /
+
+# Redirect root to index.php (which redirects to pages/index.php)
+RewriteRule ^$ index.php [L]
+
+# Redirect /dashboard to the live dashboard URL
+RewriteCond %{HTTP_HOST} ^(www\.)?dietofthewordintl\.com$ [NC]
+RewriteRule ^dashboard/?$ https://dietofthewordinternational.fwh.is/dashboard/ [R=301,L]
+
+# Handle direct access to pages with .php extension
+# Allow direct access to all .php files
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule \.php$ - [L]
+
+# Handle assets and uploads - allow direct access
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteCond %{REQUEST_FILENAME} -d [OR]
+RewriteCond %{REQUEST_URI} ^/assets/
+RewriteCond %{REQUEST_URI} ^/uploads/ [OR]
+RewriteRule ^(.*)$ - [L]
+
+# Redirect old clean URLs to .php URLs
+RewriteRule ^about/?$ /pages/about.php [R=301,L]
+RewriteRule ^contact/?$ /pages/contact.php [R=301,L]
+RewriteRule ^events/?$ /pages/events.php [R=301,L]
+RewriteRule ^sermons/?$ /pages/sermons.php [R=301,L]
+RewriteRule ^devotions/?$ /pages/devotions.php [R=301,L]
+RewriteRule ^prayer-request/?$ /pages/prayer-request.php [R=301,L]
+RewriteRule ^prayer/?$ /pages/prayer.php [R=301,L]
+RewriteRule ^donate/?$ /pages/donate.php [R=301,L]
+
+# Redirect ministry clean URLs to .php URLs
+RewriteRule ^ministries/?$ /pages/ministries/index.php [R=301,L]
+RewriteRule ^ministries/toddlers/?$ /pages/ministries/toddlers.php [R=301,L]
+RewriteRule ^ministries/toddlers-lessons/?$ /pages/ministries/toddlers-lessons.php [R=301,L]
+RewriteRule ^ministries/toddlers-team/?$ /pages/ministries/toddlers-team.php [R=301,L]
+RewriteRule ^ministries/toddlers-faqs/?$ /pages/ministries/toddlers-faqs.php [R=301,L]
+RewriteRule ^ministries/sunday-school/?$ /pages/ministries/sunday-school.php [R=301,L]
+RewriteRule ^ministries/teenagers/?$ /pages/ministries/teenagers.php [R=301,L]
+RewriteRule ^ministries/youth/?$ /pages/ministries/youth.php [R=301,L]
+
+# Handle admin URLs - redirect to .php
+RewriteRule ^admin/([a-zA-Z0-9_-]+)/?$ /admin/$1.php [R=301,L]
+RewriteRule ^admin/bishop/([a-zA-Z0-9_-]+)/?$ /admin/bishop/$1.php [R=301,L]
+RewriteRule ^admin/?$ /admin/index.php [R=301,L]
+
+# Security: Prevent access to sensitive files
+RewriteRule ^\.env$ - [F,L]
+RewriteRule ^config/ - [F,L]
+RewriteRule ^\.htaccess_backup$ - [F,L]
