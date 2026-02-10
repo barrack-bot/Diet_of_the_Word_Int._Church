@@ -1,346 +1,310 @@
-// Super Admin Dashboard JavaScript
+// js/super_admin.js
 $(document).ready(function() {
-    // Edit User button click handler
-    $(document).on('click', '.edit-user-btn', function(e) {
-        e.preventDefault();
-        const userId = $(this).data('id');
-        // TODO: Fetch user data and open edit modal (implement modal as needed)
-        // Example: openEditUserModal(userId);
-        toastr.info('Edit user functionality coming soon. User ID: ' + userId);
-    });
-
-    // Delete User button click handler
-    $(document).on('click', '.delete-user-btn', function(e) {
-        e.preventDefault();
-        const userId = $(this).data('id');
-        if (confirm('Are you sure you want to delete this user?')) {
-            $.ajax({
-                url: 'api/users_api.php?action=delete_user',
-                method: 'POST',
-                data: { id: userId },
-                dataType: 'json',
-                success: function(response) {
-                    if (response.status === 'success') {
-                        toastr.success('User deleted successfully');
-                        if (typeof loadUsers === 'function') loadUsers();
-                        if (typeof fetchDashboardData === 'function') fetchDashboardData();
-                    } else {
-                        showError(response.message || 'Failed to delete user');
-                    }
-                },
-                error: function(xhr) {
-                    let msg = 'Server error';
-                    if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
-                    showError(msg);
-                }
-            });
-        }
-    });
-    // Tooltips disabled: Bootstrap JS not loaded
-    // No tooltip initialization to prevent jQuery error
-
-    // Load initial data
-    fetchDashboardData();
-    fetchRecentActivities();
-
-    // Set up auto-refresh every 10 seconds
-    setInterval(fetchDashboardData, 10000);
-    setInterval(fetchRecentActivities, 15000);
-
-    // Initialize charts
-    initDonationChart();
+    // Initialize dashboard
+    initializeDashboard();
     
-    // User Add Modal HTML (clean, no debug alert, no forced styles)
-    const addUserModalHtml = `
-    <div id="addUserModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-70">
-      <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-6 relative">
-        <button id="closeAddUserModal" class="absolute top-2 right-2 text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
-        <h2 class="text-xl font-semibold mb-4">Add New User</h2>
-        <form id="addUserForm" class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium mb-1">Full Name</label>
-            <input type="text" name="full_name" class="w-full border rounded px-3 py-2" required />
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Email</label>
-            <input type="email" name="email" class="w-full border rounded px-3 py-2" required />
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Role</label>
-            <select name="role" class="w-full border rounded px-3 py-2" required>
-              <option value="subscriber">Subscriber</option>
-              <option value="admin">Admin</option>
-              <option value="super_admin">Super Admin</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Status</label>
-            <select name="status" class="w-full border rounded px-3 py-2" required>
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-sm font-medium mb-1">Password</label>
-            <input type="password" name="password" class="w-full border rounded px-3 py-2" required />
-          </div>
-          <div class="flex justify-end">
-            <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Add User</button>
-          </div>
-        </form>
-      </div>
-    </div>
-    `;
-
-    // Inject Add User Modal HTML if not present
-    if ($('#addUserModal').length === 0) {
-        $('body').append(addUserModalHtml);
-    }
-
-    // Add User button click handler (delegated for dynamic content)
-    $(document).off('click', '#add-user-btn');
-    $(document).on('click', '#add-user-btn', function(e) {
-        e.preventDefault();
-        $('#addUserModal').removeClass('hidden').show();
-    });
-
-    // Close modal handler
-    $(document).on('click', '#closeAddUserModal', function() {
-        $('#addUserModal').addClass('hidden').hide();
-    });
-
-    // Hide modal on outside click
-    $(document).on('mousedown', function(e) {
-        const $modal = $('#addUserModal .bg-white');a
-        if ($('#addUserModal').is(':visible') && !$modal.is(e.target) && $modal.has(e.target).length === 0) {
-            $('#addUserModal').addClass('hidden').hide();
-        }
-    });
-
-    // Handle Add User form submit (AJAX to backend)
-    $(document).on('submit', '#addUserForm', function(e) {
-        e.preventDefault();
-        var $form = $(this);
-        var formData = $form.serialize();
-        $.ajax({
-            url: 'api/users_api.php?action=create_user',
-            method: 'POST',
-            data: formData,
-            dataType: 'json',
-            success: function(response) {
-                if (response.status === 'success') {
-                    toastr.success('User added successfully');
-                    $('#addUserModal').addClass('hidden').hide();
-                    // Optionally reload users table if on users.php
-                    if (typeof loadUsers === 'function') loadUsers();
-                    if (typeof fetchDashboardData === 'function') fetchDashboardData();
-                } else {
-                    showError(response.message || 'Failed to add user');
-                }
-            },
-            error: function(xhr) {
-                let msg = 'Server error';
-                if (xhr.responseJSON && xhr.responseJSON.message) msg = xhr.responseJSON.message;
-                showError(msg);
-            }
+    // Set up auto-refresh every 30 seconds
+    setInterval(loadDashboardStats, 30000);
+    
+    // Manual refresh button
+    $('#refresh-dashboard').on('click', function() {
+        $(this).addClass('animate-spin');
+        loadDashboardStats(() => {
+            $(this).removeClass('animate-spin');
         });
     });
 });
 
-// Fetch dashboard data
-function fetchDashboardData() {
-    $.ajax({
-        url: '/dashboard/api/users_api.php?action=get_users',
-        method: 'GET',
-        dataType: 'json',
-        success: function(response) {
-            if (response.status === 'success') {
-                // Calculate stats from user data
-                const users = response.data;
-                // Count all users as total, including all roles
-                const adminUsers = users.filter(u => u.role === 'admin' || u.role === 'super_admin').length;
-                const subscriberUsers = users.filter(u => u.role === 'subscriber').length;
-                const otherUsers = users.length - adminUsers - subscriberUsers;
-                const stats = {
-                    total_users: users.length,
-                    active_users: users.filter(u => u.status === 'active').length,
-                    pending_users: users.filter(u => u.status === 'pending').length,
-                    admin_users: adminUsers,
-                    subscriber_users: subscriberUsers,
-                    other_users: otherUsers
-                };
-                updateDashboardStats(stats);
-            } else {
-                showError('Failed to load user data');
-            }
-        },
-        error: function() {
-            showError('Connection error. Using sample data.');
-            useSampleData();
-        }
-    });
-}
-
-// Update dashboard statistics
-function updateDashboardStats(data) {
-    // Update user stats
-    $('.stat-total-users').text(data.total_users || 0);
-    $('.stat-active-users').text(data.active_users || 0);
-    $('.stat-pending-users').text(data.pending_users || 0);
-    $('.stat-admin-users').text(data.admin_users || 0);
-    // Optionally update subscriber users if you have a stat box for it
-    if ($('.stat-subscriber-users').length) {
-        $('.stat-subscriber-users').text(data.subscriber_users || 0);
-    }
-    // Optionally update other users if you have a stat box for it
-    if ($('.stat-other-users').length) {
-        $('.stat-other-users').text(data.other_users || 0);
-    }
-
-    // Update other stats
-    $('.stat-total-donations').text('$' + (data.total_donations || '0.00'));
-    $('.stat-events-count').text(data.upcoming_events || 0);
-    $('.stat-sermons-count').text(data.total_sermons || 0);
-
-    // Update trends
-    if (data.trends) {
-        updateTrends(data.trends);
-    }
-}
-
-// Initialize donation chart
-function initDonationChart() {
-    const ctx = document.getElementById('donationChart').getContext('2d');
-    window.donationChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: [],
-            datasets: [{
-                label: 'Donations',
-                data: [],
-                borderColor: '#4f46e5',
-                tension: 0.3,
-                fill: false
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: {
-                    display: false
-                }
-                // Chart.js tooltip config is safe and not related to jQuery/Bootstrap tooltips
-            },
-            scales: {
-                y: {
-                    beginAtZero: true
-                }
-            }
-        }
-    });
-}
-
-// Update donation chart data
-function updateDonationChart(labels, data) {
-    if (window.donationChart) {
-        window.donationChart.data.labels = labels;
-        window.donationChart.data.datasets[0].data = data;
-        window.donationChart.update();
-    }
-}
-
-// Fetch recent activities
-function fetchRecentActivities() {
-    $.ajax({
-        url: 'api/fetch_activities.php',
-        method: 'GET',
-        dataType: 'json',
-        success: function(response) {
-            if (response.status === 'success') {
-                updateActivitiesList(response.data);
-            }
-        },
-        error: function() {
-            // Silently fail for activities
-        }
-    });
-}
-
-// Update activities list
-function updateActivitiesList(activities) {
-    const $container = $('#recent-activities');
-    $container.empty();
+/**
+ * Initialize dashboard components
+ */
+function initializeDashboard() {
+    // Load initial stats
+    loadDashboardStats();
     
-    activities.forEach(activity => {
-        const timeAgo = moment(activity.created_at).fromNow();
-        $container.append(`
-            <div class="activity-item py-3 border-b border-gray-100">
+    // Update last updated timestamp
+    updateLastUpdatedTime();
+    
+    // Configure toastr options
+    toastr.options = {
+        "closeButton": true,
+        "debug": false,
+        "newestOnTop": true,
+        "progressBar": true,
+        "positionClass": "toast-top-right",
+        "preventDuplicates": false,
+        "onclick": null,
+        "showDuration": "300",
+        "hideDuration": "1000",
+        "timeOut": "5000",
+        "extendedTimeOut": "1000",
+        "showEasing": "swing",
+        "hideEasing": "linear",
+        "showMethod": "fadeIn",
+        "hideMethod": "fadeOut"
+    };
+}
+
+/**
+ * Load dashboard statistics from API
+ */
+function loadDashboardStats(callback) {
+    $.ajax({
+        url: 'api/dashboard_stats.php',
+        type: 'GET',
+        dataType: 'json',
+        timeout: 10000,
+        success: function(response) {
+            if (response.success) {
+                updateDashboardStats(response.data);
+                updateLastUpdatedTime();
+                
+                // Show success notification (only for manual refresh)
+                if (callback) {
+                    toastr.success('Dashboard updated successfully');
+                }
+            } else {
+                handleStatsError(response.error);
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error('Dashboard stats error:', error);
+            handleStatsError('Connection error. Using sample data.');
+            loadSampleData();
+        },
+        complete: function() {
+            if (callback) callback();
+        }
+    });
+}
+
+/**
+ * Update dashboard statistics in the UI
+ */
+function updateDashboardStats(data) {
+    try {
+        // Update user statistics
+        $('.stat-total-users').text(formatNumber(data.total_users || 0));
+        $('.stat-active-users').text(formatNumber(data.active_users || 0));
+        $('.stat-pending-users').text(formatNumber(data.pending_users || 0));
+        $('.stat-admin-users').text(formatNumber(data.admin_users || 0));
+        $('.stat-subscriber-users').text(formatNumber(data.subscriber_users || 0));
+        $('.stat-other-users').text(formatNumber(data.other_users || 0));
+        
+        // Update growth trend
+        if (data.user_growth_percentage !== undefined) {
+            const trendElement = $('.trend-users');
+            const percentage = Math.abs(data.user_growth_percentage);
+            const direction = data.user_growth_direction;
+            
+            trendElement.removeClass('text-green-600 text-red-600');
+            trendElement.addClass(direction === 'up' ? 'text-green-600' : 'text-red-600');
+            
+            const icon = direction === 'up' ? 'fa-arrow-up' : 'fa-arrow-down';
+            trendElement.html(`<i class="fas ${icon}"></i> ${percentage}%`);
+        }
+        
+        // Update active now (if provided, otherwise use sample data)
+        if (data.active_now !== undefined) {
+            $('.active-now-count').text(formatNumber(data.active_now));
+        }
+        
+        // Update donations
+        if (data.total_donations !== undefined) {
+            $('.total-donations').text(formatCurrency(data.total_donations));
+        }
+        
+        // Update upcoming events
+        if (data.upcoming_events !== undefined) {
+            $('.upcoming-events-count').text(formatNumber(data.upcoming_events));
+        }
+        
+        // Update recent activity
+        if (data.recent_activity && data.recent_activity.length > 0) {
+            updateRecentActivity(data.recent_activity);
+        }
+        
+        console.log('Dashboard stats updated successfully');
+        
+    } catch (error) {
+        console.error('Error updating dashboard stats:', error);
+        toastr.error('Error updating dashboard display');
+    }
+}
+
+/**
+ * Update recent activity section
+ */
+function updateRecentActivity(activities) {
+    const activityList = $('.recent-activity-list');
+    if (activityList.length === 0) return;
+    
+    let html = '';
+    
+    activities.forEach(function(activity) {
+        const timeAgo = getTimeAgo(activity.timestamp);
+        let icon, bgColor, textColor, title, description;
+        
+        switch (activity.type) {
+            case 'user_registration':
+                icon = 'fa-user-plus';
+                bgColor = 'bg-indigo-100';
+                textColor = 'text-indigo-600';
+                title = 'New user registered';
+                description = activity.details + ' just signed up';
+                break;
+            case 'donation':
+                icon = 'fa-donate';
+                bgColor = 'bg-green-100';
+                textColor = 'text-green-600';
+                title = 'New donation received';
+                description = activity.details;
+                break;
+            case 'event_created':
+                icon = 'fa-calendar-check';
+                bgColor = 'bg-blue-100';
+                textColor = 'text-blue-600';
+                title = 'Event created';
+                description = activity.details;
+                break;
+            default:
+                icon = 'fa-info-circle';
+                bgColor = 'bg-gray-100';
+                textColor = 'text-gray-600';
+                title = 'Activity';
+                description = activity.details;
+        }
+        
+        html += `
+            <li class="px-6 py-4">
                 <div class="flex items-center">
-                    <div class="flex-shrink-0">
-                        <div class="h-10 w-10 rounded-full bg-${activity.type === 'login' ? 'green' : 'blue'}-100 flex items-center justify-center">
-                            <i class="fas fa-${activity.icon || 'info-circle'} text-${activity.type === 'login' ? 'green' : 'blue'}-500"></i>
-                        </div>
+                    <div class="flex-shrink-0 h-10 w-10 flex items-center justify-center rounded-full ${bgColor} ${textColor}">
+                        <i class="fas ${icon}"></i>
                     </div>
                     <div class="ml-4">
-                        <p class="text-sm font-medium text-gray-900">${activity.title}</p>
-                        <p class="text-sm text-gray-500">${activity.description}</p>
-                        <p class="text-xs text-gray-400 mt-1">${timeAgo}</p>
+                        <p class="text-sm font-medium text-gray-900">${title}</p>
+                        <p class="text-sm text-gray-500">${description}</p>
                     </div>
+                    <div class="ml-auto text-sm text-gray-500">${timeAgo}</div>
                 </div>
-            </div>
-        `);
+            </li>
+        `;
+    });
+    
+    activityList.html(html);
+}
+
+/**
+ * Handle statistics loading errors
+ */
+function handleStatsError(errorMessage) {
+    console.warn('Stats loading error:', errorMessage);
+    
+    // Update last updated indicator to show error
+    const lastUpdated = $('#last-updated span');
+    lastUpdated.html('<span class="text-red-500">Connection error</span>');
+    
+    // Show error notification
+    toastr.warning(errorMessage);
+}
+
+/**
+ * Load sample data as fallback
+ */
+function loadSampleData() {
+    const sampleData = {
+        total_users: 156,
+        active_users: 143,
+        pending_users: 8,
+        admin_users: 5,
+        subscriber_users: 125,
+        other_users: 31,
+        user_growth_percentage: 3.2,
+        user_growth_direction: 'up',
+        active_now: 23,
+        total_donations: 24567,
+        upcoming_events: 4
+    };
+    
+    updateDashboardStats(sampleData);
+    
+    // Add sample recent activity
+    const sampleActivity = [
+        {
+            type: 'user_registration',
+            details: 'John Doe',
+            timestamp: new Date(Date.now() - 2 * 60 * 1000).toISOString()
+        },
+        {
+            type: 'donation',
+            details: '$250.00 from Jane Smith',
+            timestamp: new Date(Date.now() - 60 * 60 * 1000).toISOString()
+        },
+        {
+            type: 'event_created',
+            details: 'Sunday Service - August 15',
+            timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()
+        }
+    ];
+    
+    updateRecentActivity(sampleActivity);
+}
+
+/**
+ * Update last updated timestamp
+ */
+function updateLastUpdatedTime() {
+    const now = moment().format('HH:mm:ss');
+    const lastUpdated = $('#last-updated span');
+    lastUpdated.html(`<span class="text-xs text-gray-500">Updated at ${now}</span>`);
+}
+
+/**
+ * Format number with commas
+ */
+function formatNumber(num) {
+    return parseInt(num).toLocaleString();
+}
+
+/**
+ * Format currency
+ */
+function formatCurrency(amount) {
+    return '$' + parseFloat(amount).toLocaleString('en-US', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
     });
 }
 
-// Show error message
-function showError(message) {
-    if (typeof toastr !== 'undefined' && toastr.error) {
-        toastr.error(message, 'Error', {
-            closeButton: true,
-            progressBar: true,
-            positionClass: 'toast-top-right',
-            timeOut: 5000
-        });
-    } else {
-        alert(message);
-    }
-}
-
-// Fallback to sample data
-function useSampleData() {
-    const sampleData = {
-        total_users: 42,
-        active_users: 35,
-        pending_users: 7,
-        admin_users: 3,
-        total_donations: 1250.75,
-        upcoming_events: 4,
-        total_sermons: 12,
-        trends: {
-            users: 'up',
-            donations: 'up',
-            events: 'down'
-        }
-    };
-    updateDashboardStats(sampleData);
-}
-
-// Update trend indicators
-function updateTrends(trends) {
-    // Update user trend
-    updateTrendIndicator('users', trends.users);
-    updateTrendIndicator('donations', trends.donations);
-    updateTrendIndicator('events', trends.events);
-}
-
-// Update individual trend indicator
-function updateTrendIndicator(type, direction) {
-    const $indicator = $(`.trend-${type}`);
-    $indicator.removeClass('text-green-600 text-red-600');
+/**
+ * Get time ago string
+ */
+function getTimeAgo(timestamp) {
+    const now = moment();
+    const time = moment(timestamp);
+    const diff = now.diff(time, 'minutes');
     
-    if (direction === 'up') {
-        $indicator.addClass('text-green-600').html('<i class="fas fa-arrow-up"></i>');
-    } else {
-        $indicator.addClass('text-red-600').html('<i class="fas fa-arrow-down"></i>');
-    }
+    if (diff < 1) return 'Just now';
+    if (diff < 60) return diff + 'm ago';
+    if (diff < 1440) return Math.floor(diff / 60) + 'h ago';
+    return Math.floor(diff / 1440) + 'd ago';
+}
+
+/**
+ * Animate counter elements
+ */
+function animateCounter(element, finalValue, duration = 1000) {
+    const $element = $(element);
+    const startValue = 0;
+    const increment = finalValue / (duration / 16);
+    let currentValue = startValue;
+    
+    const timer = setInterval(function() {
+        currentValue += increment;
+        if (currentValue >= finalValue) {
+            currentValue = finalValue;
+            clearInterval(timer);
+        }
+        $element.text(formatNumber(Math.floor(currentValue)));
+    }, 16);
 }

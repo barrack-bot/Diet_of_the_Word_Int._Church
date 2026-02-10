@@ -22,31 +22,31 @@
                 <span class="text-2xl font-extrabold">DOTWIC</span>
             </div>
             <nav>
-                <a href="/dashboard/super_admin.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="super_admin.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-tachometer-alt w-6"></i>
                     <span class="ml-2">Dashboard</span>
                 </a>
-                <a href="/dashboard/users.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="users.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-users w-6"></i>
                     <span class="ml-2">Users</span>
                 </a>
-                <a href="/dashboard/events.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="events.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-calendar-alt w-6"></i>
                     <span class="ml-2">Events</span>
                 </a>
-                <a href="/dashboard/donations.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="donations.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-donate w-6"></i>
                     <span class="ml-2">Donations</span>
                 </a>
-                <a href="/dashboard/sermons.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="sermons.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-file-audio w-6"></i>
                     <span class="ml-2">Sermons</span>
                 </a>
-                <a href="/dashboard/settings.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="settings.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-cog w-6"></i>
                     <span class="ml-2">Settings</span>
                 </a>
-                <a href="/auth/logout.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
+                <a href="../pages/logout.php" class="flex items-center px-4 py-2 text-white hover:bg-indigo-700 rounded transition duration-200">
                     <i class="fas fa-sign-out-alt w-6"></i>
                     <span class="ml-2">Logout</span>
                 </a>

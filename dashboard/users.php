@@ -8,7 +8,7 @@ ini_set('display_errors', 1);
 $page_title = 'User Management';
 
 // Auth check - only super_admin can access
-if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'super_admin') {
+if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
     header('Location: ../pages/login.php');
     exit();
 }
